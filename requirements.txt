@@ -1,0 +1,16 @@
+# Core engine + MCP server + tracer + export
+numpy
+Pillow
+tifffile
+imagecodecs
+psdtags
+psd-tools
+scipy
+scikit-image
+mcp
+
+# Only for split_image_to_layers (flat-image splitter)
+rembg
+rapidocr-onnxruntime
+opencv-python-headless
+onnxruntime
