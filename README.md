@@ -12,6 +12,12 @@ background, shapes, gradients, parametric text, photos, traced vectors —
 and export a layered TIFF whose layers stay editable in Photoshop-style
 tools, instead of one flat image.
 
+> **Status: experimental.** ViloxLayer is still being tried out and is
+> under active development. A reconstruction may not match the reference
+> image exactly — how close it gets depends on how difficult the image
+> is: unavailable original fonts, complex illustrations, elements hidden
+> behind others, and similar details can all leave visible differences.
+
 ## Features
 
 - **Any canvas size** (pixels + DPI), **RGB or CMYK** output.
