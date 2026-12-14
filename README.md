@@ -1,5 +1,7 @@
 # ViloxLayer
 
+![ViloxLayer](assets/hero.png)
+
 **MCP server and engine for building fully layered, editable TIFF files
 (RGB or CMYK) at any canvas size** — banners, posters, stickers, and
 print designs. An X-banner (57×157 cm @ 72 dpi, CMYK) is just the
