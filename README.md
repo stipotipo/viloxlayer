@@ -129,6 +129,22 @@ The production workflow this project was built around:
 - OCR text size/position is approximate; traced gradients become flat
   color bands (inherent to tracing).
 
+## Techniques / Skills
+
+Reconstruction quality depends on the techniques behind each layer —
+and that library grows. Proven techniques live in
+[`skills/`](skills/README.md), one file each: skewed text,
+transparent text over a photo, seamless fade masks, conic metallic
+rings, arc text with glow, color-separation tracing, font matching,
+and the layer-plan workflow itself. Read them before making a layer
+plan; an AI assistant using the MCP tools can do the same.
+
+**Tried a technique that worked?** Add it: copy
+[`skills/TEMPLATE.md`](skills/TEMPLATE.md), fill in when to use it,
+the steps, limits, and a real example, then open a pull request.
+Only techniques you have actually tried and proven — no theory. The
+maintainer reviews before anything merges.
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Bundled fonts keep their own free
