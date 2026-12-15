@@ -18,6 +18,24 @@ per-layer alpha and color channels, names, rects, blend, opacity,
 visibility; optional ICC profile embedding. CMYK for print, RGB for
 screen. PSD export secondary.
 
+## Unpack
+`unpack.py` reverses export: a layered TIFF (tag 37724 via psdtags) or
+PSD (psd-tools) is dismantled into transparent PNGs per layer in
+stacking order — full-canvas PNG (position preserved), cropped PNG per
+layer rect, grayscale PNG per user mask — plus `manifest.json` /
+`manifest.md` recording blend mode, opacity, fill opacity, visibility,
+rect, parent group, mask, clipping, layer type, channels, and document
+info (canvas, DPI, color mode, ICC). Group/shape/adjustment layers
+without stored pixels get an empty transparent canvas PNG and an honest
+note. Flat files are reported as flat; only the composite is exported.
+Note: PSD layer-flag bit 2 means *hidden* (Adobe convention), despite
+psdtags naming it `VISIBLE`. Options: `--zip` / `zip_output=True`
+bundles the unpacked PNGs + manifest into `<name>-unpacked.zip` using
+ZIP STORED (no compression); `--drive` / `drive=True` additionally
+reports the zip path as ready for Google Drive upload, which the
+calling agent performs through its own Drive connector — no Drive
+credentials are stored in this code or repo.
+
 ## Techniques in the toolbox
 - Skewed text (vertical shear, right side up — letters stand straight),
   never rotated text.

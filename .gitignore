@@ -6,3 +6,8 @@ output/
 *.tiff
 *.psd
 .env
+.env.*
+credentials*.json
+*token*.json
+*.key
+*.pem

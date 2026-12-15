@@ -43,7 +43,21 @@ tools, instead of one flat image.
   Barlow Condensed, Dancing Script, Great Vibes, Allura,
   Playfair Display Italic, Liberation Sans (Arial-metric-compatible).
   Drop your own TTF/OTF into `fonts/` to use it by name.
-- **MCP server** (stdio) with 11 tools, usable from any MCP client.
+- **Layer unpacker** (`unpack.py`): dismantle a layered TIFF/PSD into
+  one transparent PNG per layer in stacking order (bottom → top),
+  full-canvas (position preserved) plus a cropped PNG per layer rect
+  and a grayscale PNG for user masks, with a JSON + Markdown manifest
+  recording every layer's blend mode (Photoshop name), opacity, fill
+  opacity, visibility, rect, parent group, mask, clipping, layer type
+  (pixel/text/shape/smart object/adjustment/group), and channels, plus
+  document info (canvas, DPI, color mode, ICC). Flat files are
+  reported honestly as flat. CLI: `python -m unpack file.tif outdir`.
+  Add `--zip` to bundle all unpacked files into one ZIP stored without
+  compression (`<name>-unpacked.zip`, like `zip -0`); `--drive` also
+  marks the zip ready for Google Drive upload (the upload itself is
+  done by the calling agent through its Drive connector — no Drive
+  credentials live in this code).
+- **MCP server** (stdio) with 12 tools, usable from any MCP client.
 
 ## Install
 
@@ -75,6 +89,7 @@ tracer, and export work without them.
 | `split_image_to_layers` | Split a flat image into background/subject/color/text layers |
 | `export_tiff` | Layered TIFF, RGB or CMYK |
 | `export_preview` | Small RGB PNG preview |
+| `unpack_layers` | Dismantle a layered TIFF/PSD into per-layer PNGs + detail manifest |
 
 Example session (what the AI calls, in order):
 
@@ -144,6 +159,31 @@ plan; an AI assistant using the MCP tools can do the same.
 the steps, limits, and a real example, then open a pull request.
 Only techniques you have actually tried and proven — no theory. The
 maintainer reviews before anything merges.
+
+## Privacy
+
+ViloxLayer has **no accounts and no login**. It never asks for, stores,
+or sends your email address, password, API keys, or any other
+credentials, and it contains **no telemetry, analytics, or
+phone-home code**. The engine, tracer, exporter, layer unpacker, and
+the MCP server (stdio, on your own machine) process your files
+locally and make no network requests of their own; your images and
+designs stay on your computer.
+
+Two honest caveats:
+
+- Installing dependencies with `pip` obviously uses the network, and
+  the optional flat-image splitter's `rembg` dependency may download
+  its segmentation model file the first time it runs if the model is
+  not already cached. That is a model download by the dependency —
+  ViloxLayer itself does not upload your images anywhere.
+- The unpacker's `--drive` flag does **not** log in to Google Drive
+  and holds no Drive credentials or tokens. It only bundles the
+  unpacked files into a local ZIP and reports the ZIP's path as ready
+  for upload. Any upload is done by you, or by your own agent through
+  your own connected Drive account, entirely outside ViloxLayer. If
+  Drive is not connected, unpacking and ZIP creation still work
+  fully, locally.
 
 ## License
 

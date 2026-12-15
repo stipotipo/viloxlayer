@@ -70,7 +70,10 @@ def export_layered_tiff(doc, path, icc_profile=None, mode=None):
             name=layer.name, channels=channels, rectangle=rect,
             opacity=int(round(layer.opacity * 255)),
             blendmode=BLEND_MAP.get(layer.blend, PsdBlendMode.NORMAL),
-            flags=PsdLayerFlag.VISIBLE if layer.visible else PsdLayerFlag.BASE,
+            # bit2 flags PSD = layer disembunyikan (Adobe/psd-tools:
+            # bit2 = not visible); nama PsdLayerFlag.VISIBLE menyesatkan
+            flags=(PsdLayerFlag.PHOTOSHOP5 if layer.visible else
+                   PsdLayerFlag.PHOTOSHOP5 | PsdLayerFlag.VISIBLE),
         ))
     src = TiffImageSourceData(
         psdformat=PsdFormat.LE32BIT,

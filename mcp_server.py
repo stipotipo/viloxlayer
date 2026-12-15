@@ -1,4 +1,4 @@
-"""ViloxLayer MCP server: layered TIFF editor, any canvas size, RGB/CMYK.
+"""MCP server editor X-banner berlayer (Fase 1).
 
 Jalankan: python mcp_server.py  (stdio)
 Satu dokumen aktif dalam memori per sesi.
@@ -14,7 +14,7 @@ from mcp.server import MCPServer
 from document import Document, Layer, import_image_cover
 import export as exporter
 
-mcp = MCPServer("viloxlayer")
+mcp = MCPServer("xbanner-editor")
 _doc: Document | None = None
 
 
@@ -25,16 +25,11 @@ def _require():
 
 
 @mcp.tool()
-def create_banner(width: int = 1616, height: int = 4450, dpi: int = 72,
-                  mode: str = "CMYK") -> str:
-    """Buat dokumen baru, ukuran bebas. Default preset X-banner
-    57x157cm @72dpi CMYK. mode: "CMYK" (print) atau "RGB"."""
+def create_banner(width: int = 1616, height: int = 4450, dpi: int = 72) -> str:
+    """Buat banner baru. Default preset X-banner 57x157cm @72dpi CMYK."""
     global _doc
-    mode = mode.upper()
-    if mode not in ("CMYK", "RGB"):
-        raise ValueError(f"mode tidak dikenal: {mode}")
-    _doc = Document(width, height, dpi, mode)
-    return f"dokumen {width}x{height} @{dpi}dpi {mode} dibuat"
+    _doc = Document(width, height, dpi, "CMYK")
+    return f"banner {width}x{height} @{dpi}dpi CMYK dibuat"
 
 
 @mcp.tool()
@@ -208,12 +203,11 @@ def split_image_to_layers(path: str, colors: int = 16,
 
 
 @mcp.tool()
-def export_tiff(path: str, mode: str = None) -> str:
-    """Export layered TIFF (mode dokumen, atau override "RGB"/"CMYK")."""
+def export_tiff(path: str) -> str:
+    """Export layered TIFF CMYK."""
     doc = _require()
-    exporter.export_layered_tiff(doc, path, mode=mode)
-    return (f"TIFF berlayer {(mode or doc.mode).upper()} ditulis ke {path} "
-            f"({os.path.getsize(path)} byte)")
+    exporter.export_layered_tiff(doc, path)
+    return f"TIFF berlayer CMYK ditulis ke {path} ({os.path.getsize(path)} byte)"
 
 
 @mcp.tool()
@@ -222,6 +216,47 @@ def export_preview(path: str) -> str:
     doc = _require()
     exporter.export_preview(doc, path)
     return f"preview ditulis ke {path}"
+
+
+@mcp.tool()
+def unpack_layers(path: str, out_dir: str = None, zip_output: bool = False, drive: bool = False) -> str:
+    """Bongkar TIFF/PSD berlayer jadi PNG per layer + manifest detail.
+
+    Setiap layer (urutan bawah->atas) diexport PNG transparan ukuran
+    kanvas penuh (posisi dipertahankan) + PNG crop sebatas rect layer
+    (+ PNG mask bila ada), nama berurutan NN-nama-layer.png. Manifest
+    JSON + MD mencatat per layer: blend mode (nama Photoshop), opacity,
+    fill opacity, visible, rect, grup induk, mask, clipping, tipe
+    layer (pixel/text/shape/smart object/adjustment/group), channel,
+    dan info dokumen (kanvas, DPI, mode warna, ICC). File flat
+    dilaporkan jujur sebagai flat, composite-nya yang diexport.
+    out_dir default: output/unpack-<nama file> di samping server.
+    zip_output=True: hasil dibungkus satu ZIP STORED tanpa compress
+    (<nama-file>-unpacked.zip di samping folder hasil).
+    drive=True: zip dibuat dan path-nya dilaporkan siap upload Google
+    Drive; upload dilakukan Muse lewat konektor Drive, bukan server ini.
+    """
+    import unpack as unpacker
+    out = out_dir or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "output",
+        "unpack-" + os.path.splitext(os.path.basename(path))[0])
+    m = unpacker.unpack(path, out, zip_output=zip_output, drive=drive)
+    d = m["document"]
+    lines = [f"{d['file']}: {d['width']}x{d['height']} {d['color_mode']}"
+             f"{' FLAT (tanpa layer)' if d.get('flat') else ''}, "
+             f"{d['layer_count']} layer -> {out}"]
+    for l in m["layers"]:
+        lines.append(f"  {l['z']:02d} {l['name']} [{l['type']}] "
+                     f"blend={l['blend_mode']} opacity={l['opacity_percent']}%"
+                     f" visible={l['visible']} -> {l['png_canvas']}")
+    lines.append(f"manifest: {m['manifest_json']} + {m['manifest_md']}")
+    if m.get("zip_path"):
+        lines.append(f"zip (stored, tanpa compress): {m['zip_path']} "
+                     f"({m['zip_bytes']} byte, {len(m['zip_files'])} file)")
+    if m.get("drive_upload_ready"):
+        lines.append(f"siap upload Google Drive: {m['drive_upload_ready']} "
+                     "(upload lewat konektor Drive Muse)")
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":
